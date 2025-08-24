@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Happy Birthday 🎂</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg,#ff9a9e,#fad0c4);
+      text-align: center;
+      overflow-x: hidden;
+      color: #fff;
+    }
+    .hidden { display: none; }
+    .countdown, .wish {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      padding: 20px;
+    }
+    h1 { font-size: 2.5em; margin: 10px; }
+    .timer { display: flex; gap: 15px; margin-top: 20px; }
+    .timer div {
+      background: rgba(0,0,0,0.3);
+      padding: 15px 20px;
+      border-radius: 12px;
+      font-size: 1.5em;
+      font-weight: bold;
+    }
+    /* Fireworks Canvas */
+    #fireworks {
+      position: fixed;
+      top:0;left:0;width:100%;height:100%;
+      pointer-events:none;z-index:1;
+    }
+    /* Confetti (small hearts animation) */
+    .heart {
+      position: fixed;
+      font-size: 20px;
+      animation: float 6s linear forwards;
+      opacity: 0.8;
+    }
+    @keyframes float {
+      0% { transform: translateY(0) scale(0.8); opacity:0.8; }
+      100% { transform: translateY(-120vh) scale(1.6); opacity:0; }
+    }
+    .gallery { display: flex; flex-wrap: wrap; gap:10px; justify-content:center; margin-top:20px; }
+    .gallery img { width:120px; height:120px; object-fit:cover; border-radius:12px; }
+    .note { background:#fff4a3;color:#333;padding:10px;border-radius:8px; margin:6px; display:inline-block; }
+    audio { display:none; }
+    button { margin-top:20px; padding:10px 20px; font-size:1em; border:none; border-radius:8px; cursor:pointer; background:#ff4081; color:#fff; }
+  </style>
+</head>
+<body>
+  <!-- Countdown Screen -->
+  <div id="countdownScreen" class="countdown">
+    <h1>⏳ Countdown to <span id="friendName">Bestie</span>'s Birthday!</h1>
+    <div class="timer">
+      <div><span id="days">--</span><br>Days</div>
+      <div><span id="hours">--</span><br>Hours</div>
+      <div><span id="minutes">--</span><br>Minutes</div>
+      <div><span id="seconds">--</span><br>Seconds</div>
+    </div>
+    <p>Surprise unlocks at midnight 🌙</p>
+  </div>
+
+  <!-- Wish Screen -->
+  <div id="wishScreen" class="wish hidden">
+    <canvas id="fireworks"></canvas>
+    <h1>🎉 Happy Birthday <span id="wishName">Bestie</span>! 🎂</h1>
+    <p>You make the world brighter just by being in it 💖</p>
+    <div class="gallery">
+      <!-- OPTIONAL: Replace with your own photos -->
+      <img src="https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" alt="Balloons">
+      <img src="https://media.giphy.com/media/3ohs7KViFh1P6nzk5K/giphy.gif" alt="Cake">
+      <img src="https://media.giphy.com/media/xT0GqnN6cKXG8lL6Oc/giphy.gif" alt="Party">
+    </div>
+    <div id="notes">
+      <div class="note">Wishing you endless joy 💕</div>
+      <div class="note">May your year be full of laughter ✨</div>
+    </div>
+    <button onclick="burstConfetti()">💌 Send Love</button>
+  </div>
+
+  <!-- Background Music -->
+  <audio id="bgm" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_2c9442ec67.mp3?filename=happy-birthday-122137.mp3" type="audio/mpeg">
+  </audio>
+
+<script>
+  // ===== CONFIG (set from backend if needed) =====
+  const BDAY_TARGET = "2025-09-26T00:00:00"; // YYYY-MM-DDTHH:mm:ss
+  const BDAY_NAME = "Shilpi";
+
+  document.getElementById("friendName").innerText = BDAY_NAME;
+  document.getElementById("wishName").innerText = BDAY_NAME;
+
+  // ===== Countdown Logic =====
+  const countdownEl = {
+    d: document.getElementById("days"),
+    h: document.getElementById("hours"),
+    m: document.getElementById("minutes"),
+    s: document.getElementById("seconds")
+  };
+  const countDownDate = new Date(BDAY_TARGET).getTime();
+
+  let timer = setInterval(()=>{
+    let now = new Date().getTime();
+    let distance = countDownDate - now;
+    if(distance <= 0){
+      clearInterval(timer);
+      document.getElementById("countdownScreen").classList.add("hidden");
+      document.getElementById("wishScreen").classList.remove("hidden");
+      startCelebration();
+      return;
+    }
+    let days = Math.floor(distance/(1000*60*60*24));
+    let hours = Math.floor((distance%(1000*60*60*24))/(1000*60*60));
+    let minutes = Math.floor((distance%(1000*60*60))/(1000*60));
+    let seconds = Math.floor((distance%(1000*60))/1000);
+    countdownEl.d.innerText = days;
+    countdownEl.h.innerText = hours;
+    countdownEl.m.innerText = minutes;
+    countdownEl.s.innerText = seconds;
+  },1000);
+
+  // ===== Celebration =====
+  function startCelebration(){
+    document.getElementById("bgm").play().catch(()=>console.log("Autoplay blocked"));
+    startFireworks();
+  }
+
+  // Confetti hearts
+  function burstConfetti(){
+    for(let i=0;i<30;i++){
+      let heart=document.createElement("div");
+      heart.className="heart";
+      heart.innerText="💖";
+      heart.style.left=Math.random()*100+"%";
+      heart.style.top="100%";
+      document.body.appendChild(heart);
+      setTimeout(()=>heart.remove(),6000);
+    }
+  }
+
+  // ===== Fireworks Canvas =====
+  function startFireworks(){
+    const canvas=document.getElementById("fireworks");
+    const ctx=canvas.getContext("2d");
+    resize();
+    window.addEventListener("resize",resize);
+    let particles=[];
+    function resize(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; }
+    function random(min,max){return Math.random()*(max-min)+min;}
+    function createFirework(){
+      let x=random(0,canvas.width), y=canvas.height, targetY=random(100,canvas.height/2);
+      let speed=random(2,5);
+      particles.push({x,y,speed,targetY,color:`hsl(${random(0,360)},100%,60%)`,stage:0});
+    }
+    function animate(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      for(let i=particles.length-1;i>=0;i--){
+        let p=particles[i];
+        if(p.stage===0){
+          p.y-=p.speed;
+          ctx.fillStyle=p.color;
+          ctx.fillRect(p.x,p.y,2,8);
+          if(p.y<=p.targetY){ p.stage=1; p.explodeCount=100; }
+        } else {
+          for(let j=0;j<5;j++){
+            ctx.beginPath();
+            ctx.arc(p.x+random(-p.explodeCount,p.explodeCount),
+                    p.y+random(-p.explodeCount,p.explodeCount),
+                    2,0,Math.PI*2);
+            ctx.fillStyle=p.color;
+            ctx.fill();
+          }
+          p.explodeCount-=2;
+          if(p.explodeCount<=0) particles.splice(i,1);
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+    setInterval(createFirework,700);
+    animate();
+  }
+</script>
+</body>
+</html>
